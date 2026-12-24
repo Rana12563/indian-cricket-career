@@ -1,1 +1,673 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>Road to Team India - Cricket Career Mode</title>
+<style>
+  :root {
+    --bg: #0b1120;
+    --card: #131c31;
+    --border: #24324d;
+    --text: #f1f5f9;
+    --muted: #94a3b8;
+    --accent: #38bdf8;
+    --accent-2: #22c55e;
+    --danger: #ef4444;
+    --gold: #f59e0b;
+    --jersey-primary: #334155;
+    --jersey-accent: #94a3b8;
+  }
 
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    padding: 12px;
+  }
+
+  .app {
+    width: 100%;
+    max-width: 480px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 14px;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.35);
+  }
+
+  /* Stage Themes (Jersey Colors) */
+  body.stage-1 { --jersey-primary: #475569; --jersey-accent: #cbd5e1; --accent: #38bdf8; }
+  body.stage-2 { --jersey-primary: #1e3a8a; --jersey-accent: #facc15; --accent: #60a5fa; }
+  body.stage-3 { --jersey-primary: #0f766e; --jersey-accent: #f97316; --accent: #2dd4bf; }
+  body.stage-4 { --jersey-primary: #0057b8; --jersey-accent: #ff9933; --accent: #3b82f6; }
+
+  .header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .brand h1 { font-size: 18px; letter-spacing: 0.3px; }
+  .stage-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin-top: 4px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 700;
+    background: var(--jersey-primary);
+    color: #fff;
+    border: 1px solid var(--jersey-accent);
+  }
+
+  .jersey-preview {
+    width: 46px;
+    height: 46px;
+    border-radius: 12px;
+    background: linear-gradient(135deg, var(--jersey-primary) 65%, var(--jersey-accent) 100%);
+    border: 2px solid rgba(255,255,255,0.2);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 800;
+    font-size: 13px;
+    color: #fff;
+    text-shadow: 0 1px 2px rgba(0,0,0,0.6);
+  }
+
+  /* Career Stats Grid */
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+    margin-top: 8px;
+  }
+  .stat-box {
+    background: rgba(15,23,42,0.7);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 8px 6px;
+    text-align: center;
+  }
+  .stat-label { font-size: 10px; color: var(--muted); text-transform: uppercase; }
+  .stat-val { font-size: 15px; font-weight: 700; margin-top: 2px; }
+
+  /* Progress Bar */
+  .progress-wrap { margin-top: 10px; }
+  .progress-head { display: flex; justify-content: space-between; font-size: 12px; color: var(--muted); margin-bottom: 5px; }
+  .progress-bar {
+    height: 10px;
+    background: #0f172a;
+    border-radius: 999px;
+    overflow: hidden;
+    border: 1px solid var(--border);
+  }
+  .progress-fill {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, var(--accent), var(--accent-2));
+    transition: width 0.35s ease;
+  }
+
+  /* Match Arena */
+  .match-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+    font-size: 13px;
+  }
+  .score-big { font-size: 26px; font-weight: 800; color: #fff; }
+  .pitch {
+    position: relative;
+    height: 160px;
+    border-radius: 12px;
+    background: radial-gradient(circle at center, #14532d 0%, #064e3b 70%, #022c22 100%);
+    border: 1px solid #166534;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 10px;
+  }
+  .strip {
+    width: 70px;
+    height: 100%;
+    background: linear-gradient(90deg, #a16207, #ca8a04, #a16207);
+    opacity: 0.9;
+    position: relative;
+  }
+  .stumps-top, .stumps-bot {
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 24px;
+    height: 5px;
+    background: #fef08a;
+    border-radius: 2px;
+  }
+  .stumps-top { top: 10px; }
+  .stumps-bot { bottom: 10px; }
+
+  .ball {
+    position: absolute;
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 35%, #fca5a5, #dc2626 65%, #7f1d1d);
+    top: 18px;
+    left: 50%;
+    transform: translateX(-50%);
+    box-shadow: 0 2px 6px rgba(0,0,0,0.5);
+    transition: top 0.45s cubic-bezier(0.25, 0.8, 0.25, 1), transform 0.35s ease;
+  }
+  .ball-info {
+    position: absolute;
+    left: 10px;
+    top: 10px;
+    background: rgba(0,0,0,0.55);
+    padding: 4px 8px;
+    border-radius: 8px;
+    font-size: 11px;
+  }
+  .result-banner {
+    position: absolute;
+    inset: auto 10px 10px 10px;
+    text-align: center;
+    font-weight: 800;
+    font-size: 15px;
+    padding: 6px;
+    border-radius: 8px;
+    background: rgba(11,17,32,0.85);
+    border: 1px solid var(--border);
+  }
+
+  /* Controls */
+  .controls {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+  }
+  button {
+    border: none;
+    border-radius: 10px;
+    padding: 12px 8px;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    color: #fff;
+    transition: transform 0.08s ease, opacity 0.2s;
+  }
+  button:active { transform: scale(0.96); }
+  button:disabled { opacity: 0.45; cursor: not-allowed; }
+
+  .btn-defend { background: #334155; border: 1px solid #475569; }
+  .btn-drive { background: #0284c7; border: 1px solid #38bdf8; }
+  .btn-loft { background: #dc2626; border: 1px solid #f87171; }
+  .btn-primary {
+    width: 100%;
+    background: linear-gradient(90deg, var(--accent), #2563eb);
+    margin-top: 8px;
+  }
+  .btn-danger-outline {
+    background: transparent;
+    border: 1px solid var(--border);
+    color: var(--muted);
+    font-size: 12px;
+    padding: 8px;
+    margin-top: 6px;
+    width: 100%;
+  }
+
+  /* Modal Popup */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.75);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    z-index: 50;
+  }
+  .modal-backdrop.show { display: flex; }
+  .modal {
+    width: 100%;
+    max-width: 380px;
+    background: var(--card);
+    border: 2px solid var(--gold);
+    border-radius: 18px;
+    padding: 20px;
+    text-align: center;
+    box-shadow: 0 20px 50px rgba(0,0,0,0.6);
+  }
+  .modal h2 { font-size: 22px; color: var(--gold); margin-bottom: 8px; }
+  .modal p { font-size: 14px; color: var(--text); line-height: 1.5; margin-bottom: 14px; }
+
+  .over-balls {
+    display: flex;
+    gap: 5px;
+    flex-wrap: wrap;
+    margin-top: 6px;
+  }
+  .ob {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    font-size: 11px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #1e293b;
+    border: 1px solid var(--border);
+  }
+  .ob.four { background: #0284c7; }
+  .ob.six { background: #16a34a; }
+  .ob.out { background: #dc2626; }
+
+  .team-select-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    margin-top: 8px;
+  }
+  select {
+    background: #0f172a;
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 6px 8px;
+    font-size: 12px;
+    flex: 1;
+  }
+</style>
+</head>
+<body class="stage-1">
+<div class="app">
+
+  <!-- Career Header -->
+  <div class="card">
+    <div class="header">
+      <div class="brand">
+        <h1>Road to Team India</h1>
+        <div class="stage-badge" id="stageBadge">Stage 1: Gully / Club</div>
+      </div>
+      <div class="jersey-preview" id="jerseyBox">CLUB</div>
+    </div>
+
+    <div class="team-select-row" id="teamRow" style="display:none;">
+      <span style="font-size:12px;color:var(--muted);">Team:</span>
+      <select id="teamSelect" onchange="changeTeam()"></select>
+    </div>
+
+    <div class="stats-grid">
+      <div class="stat-box">
+        <div class="stat-label">Runs</div>
+        <div class="stat-val" id="cRuns">0</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-label">Avg</div>
+        <div class="stat-val" id="cAvg">0.0</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-label">SR</div>
+        <div class="stat-val" id="cSR">0</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-label">Form</div>
+        <div class="stat-val" id="cForm">50</div>
+      </div>
+    </div>
+
+    <div class="progress-wrap">
+      <div class="progress-head">
+        <span id="nextTargetLabel">Next: Ranji Trophy (80 Runs, Avg 25)</span>
+        <span id="matchCountLabel">Matches: 0</span>
+      </div>
+      <div class="progress-bar">
+        <div class="progress-fill" id="progressFill"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Active Match Card -->
+  <div class="card">
+    <div class="match-top">
+      <div>
+        <div class="score-big" id="matchScore">0/0</div>
+        <div style="font-size:12px;color:var(--muted);" id="matchOvers">Overs: 0.0 / 2.0 • Target: 20</div>
+      </div>
+      <div style="text-align:right;">
+        <div style="font-size:12px;color:var(--muted);" id="opponentName">vs Local XI</div>
+        <div style="font-size:12px;font-weight:700;color:var(--accent);" id="reqText">Need 20 in 12 balls</div>
+      </div>
+    </div>
+
+    <div class="pitch">
+      <div class="ball-info" id="bowlerInfo">Ready to bat</div>
+      <div class="strip">
+        <div class="stumps-top"></div>
+        <div class="stumps-bot"></div>
+      </div>
+      <div class="ball" id="ballEl"></div>
+      <div class="result-banner" id="resultBanner">Press "Start New Match" to play</div>
+    </div>
+
+    <div class="controls">
+      <button class="btn-defend" id="btnDefend" onclick="playShot('defend')" disabled>Defend (0–2)</button>
+      <button class="btn-drive" id="btnDrive" onclick="playShot('drive')" disabled>Drive (0–4)</button>
+      <button class="btn-loft" id="btnLoft" onclick="playShot('loft')" disabled>Loft (0–6)</button>
+    </div>
+
+    <div class="over-balls" id="overBalls"></div>
+
+    <button class="btn-primary" id="startBtn" onclick="startMatch()">Start New Match (2 Overs)</button>
+    <button class="btn-danger-outline" onclick="resetCareer()">Reset Career Progress</button>
+  </div>
+
+</div>
+
+<!-- Promotion / Selection Popup -->
+<div class="modal-backdrop" id="promoModal">
+  <div class="modal">
+    <h2 id="promoTitle">Selected!</h2>
+    <p id="promoDesc"></p>
+    <button class="btn-primary" onclick="closeModal()">Continue Journey</button>
+  </div>
+</div>
+
+<script>
+  const STAGES = {
+    1: {
+      name: "Stage 1: Gully / Club",
+      jersey: "CLUB",
+      opponents: ["Para XI", "Local Tigers", "Bazar Club", "Youth Cricket Club"],
+      teams: ["My Club XI"],
+      targetRuns: 80,
+      targetAvg: 25,
+      targetForm: 55,
+      nextText: "Next: Ranji Trophy (80 Runs, Avg 25, Form 55)"
+    },
+    2: {
+      name: "Stage 2: State / Ranji Trophy",
+      jersey: "BEN",
+      opponents: ["Mumbai", "Karnataka", "Delhi", "Tamil Nadu"],
+      teams: ["West Bengal", "Maharashtra", "Punjab", "Gujarat"],
+      targetRuns: 200,
+      targetAvg: 32,
+      targetForm: 65,
+      nextText: "Next: IPL / Domestic T20 (200 Runs, Avg 32, Form 65)"
+    },
+    3: {
+      name: "Stage 3: IPL / Domestic T20",
+      jersey: "T20",
+      opponents: ["Chennai Kings", "Mumbai Champs", "Bengaluru Royal", "Kolkata Riders"],
+      teams: ["Kolkata Knights", "Mumbai Champs", "Bengaluru Royal", "Hyderabad Suns"],
+      targetRuns: 350,
+      targetAvg: 38,
+      targetForm: 75,
+      nextText: "Next: Team India (350 Runs, Avg 38, Form 75)"
+    },
+    4: {
+      name: "Stage 4: Team India 🇮🇳",
+      jersey: "IND",
+      opponents: ["Australia", "England", "South Africa", "New Zealand"],
+      teams: ["Team India"],
+      targetRuns: 9999,
+      targetAvg: 0,
+      targetForm: 0,
+      nextText: "You are playing for Team India!"
+    }
+  };
+
+  let career = JSON.parse(localStorage.getItem("indiaCareerSave")) || {
+    stage: 1,
+    team: "My Club XI",
+    runs: 0,
+    balls: 0,
+    outs: 0,
+    matches: 0,
+    form: 50
+  };
+
+  let match = {
+    active: false,
+    runs: 0,
+    wickets: 0,
+    balls: 0,
+    maxBalls: 12,
+    maxWickets: 2,
+    target: 20,
+    opponent: "Para XI",
+    ballType: "Normal",
+    log: []
+  };
+
+  const ballTypes = ["Fast", "Spin", "Yorker", "Full Toss", "Bouncer"];
+
+  function saveCareer() {
+    localStorage.setItem("indiaCareerSave", JSON.stringify(career));
+  }
+
+  function updateUI() {
+    const st = STAGES[career.stage];
+    document.body.className = "stage-" + career.stage;
+    document.getElementById("stageBadge").textContent = st.name;
+    document.getElementById("jerseyBox").textContent = st.jersey;
+
+    // Team selector for Ranji & IPL
+    const teamRow = document.getElementById("teamRow");
+    const teamSelect = document.getElementById("teamSelect");
+    if (career.stage === 2 || career.stage === 3) {
+      teamRow.style.display = "flex";
+      teamSelect.innerHTML = st.teams.map(t => `<option value="${t}" ${career.team === t ? "selected" : ""}>${t}</option>`).join("");
+    } else {
+      teamRow.style.display = "none";
+    }
+
+    const avg = career.outs === 0 ? career.runs : (career.runs / career.outs);
+    const sr = career.balls === 0 ? 0 : (career.runs / career.balls) * 100;
+
+    document.getElementById("cRuns").textContent = career.runs;
+    document.getElementById("cAvg").textContent = avg.toFixed(1);
+    document.getElementById("cSR").textContent = Math.round(sr);
+    document.getElementById("cForm").textContent = career.form;
+    document.getElementById("matchCountLabel").textContent = "Matches: " + career.matches;
+    document.getElementById("nextTargetLabel").textContent = st.nextText;
+
+    let pct = 100;
+    if (career.stage < 4) {
+      pct = Math.min(100, Math.round((career.runs / st.targetRuns) * 100));
+    }
+    document.getElementById("progressFill").style.width = pct + "%";
+
+    // Match UI
+    const ov = Math.floor(match.balls / 6) + "." + (match.balls % 6);
+    document.getElementById("matchScore").textContent = `${match.runs}/${match.wickets}`;
+    document.getElementById("matchOvers").textContent = `Overs: ${ov} / 2.0 • Target: ${match.target}`;
+    document.getElementById("opponentName").textContent = "vs " + match.opponent;
+    const remBalls = match.maxBalls - match.balls;
+    const need = Math.max(0, match.target - match.runs);
+    document.getElementById("reqText").textContent = match.active ? `Need ${need} in ${remBalls} balls` : (need === 0 ? "Target Chased!" : "Match Ready");
+
+    document.getElementById("overBalls").innerHTML = match.log.map(b => {
+      let cls = "ob";
+      if (b === "4") cls += " four";
+      else if (b === "6") cls += " six";
+      else if (b === "W") cls += " out";
+      return `<div class="${cls}">${b}</div>`;
+    }).join("");
+  }
+
+  function changeTeam() {
+    career.team = document.getElementById("teamSelect").value;
+    saveCareer();
+  }
+
+  function setShotButtons(enabled) {
+    document.getElementById("btnDefend").disabled = !enabled;
+    document.getElementById("btnDrive").disabled = !enabled;
+    document.getElementById("btnLoft").disabled = !enabled;
+  }
+
+  function pickNextBall() {
+    match.ballType = ballTypes[Math.floor(Math.random() * ballTypes.length)];
+    document.getElementById("bowlerInfo").textContent = `Incoming: ${match.ballType}`;
+    const ballEl = document.getElementById("ballEl");
+    ballEl.style.top = "18px";
+    ballEl.style.left = "50%";
+  }
+
+  function startMatch() {
+    const st = STAGES[career.stage];
+    match = {
+      active: true,
+      runs: 0,
+      wickets: 0,
+      balls: 0,
+      maxBalls: 12,
+      maxWickets: 2,
+      target: 18 + career.stage * 5 + Math.floor(Math.random() * 8),
+      opponent: st.opponents[Math.floor(Math.random() * st.opponents.length)],
+      ballType: "Fast",
+      log: []
+    };
+    setShotButtons(true);
+    document.getElementById("startBtn").disabled = true;
+    document.getElementById("resultBanner").textContent = "Choose your shot!";
+    pickNextBall();
+    updateUI();
+  }
+
+  function playShot(shot) {
+    if (!match.active) return;
+
+    const ballEl = document.getElementById("ballEl");
+    ballEl.style.top = "118px";
+
+    let outcome = 0;
+    let isOut = false;
+    const r = Math.random();
+
+    if (shot === "defend") {
+      if (r < 0.05) isOut = true;
+      else if (r < 0.45) outcome = 0;
+      else if (r < 0.85) outcome = 1;
+      else outcome = 2;
+    } else if (shot === "drive") {
+      const risk = match.ballType === "Yorker" ? 0.22 : 0.14;
+      if (r < risk) isOut = true;
+      else if (r < 0.30) outcome = 0;
+      else if (r < 0.55) outcome = 1;
+      else if (r < 0.72) outcome = 2;
+      else outcome = 4;
+    } else if (shot === "loft") {
+      const risk = match.ballType === "Full Toss" ? 0.15 : 0.28;
+      if (r < risk) isOut = true;
+      else if (r < 0.40) outcome = 1;
+      else if (r < 0.62) outcome = 4;
+      else outcome = 6;
+    }
+
+    match.balls += 1;
+    career.balls += 1;
+
+    if (isOut) {
+      match.wickets += 1;
+      career.outs += 1;
+      career.form = Math.max(20, career.form - 5);
+      match.log.push("W");
+      document.getElementById("resultBanner").textContent = "OUT! Wicket lost";
+    } else {
+      match.runs += outcome;
+      career.runs += outcome;
+      if (outcome >= 4) career.form = Math.min(100, career.form + 2);
+      match.log.push(String(outcome));
+      document.getElementById("resultBanner").textContent = outcome === 6 ? "SIX! Huge hit!" : outcome === 4 ? "FOUR! Cracking shot!" : `${outcome} run(s)`;
+    }
+
+    saveCareer();
+    updateUI();
+
+    if (match.runs >= match.target || match.balls >= match.maxBalls || match.wickets >= match.maxWickets) {
+      endMatch();
+    } else {
+      setTimeout(() => {
+        if (match.active) pickNextBall();
+      }, 450);
+    }
+  }
+
+  function endMatch() {
+    match.active = false;
+    career.matches += 1;
+    setShotButtons(false);
+    document.getElementById("startBtn").disabled = false;
+
+    const won = match.runs >= match.target;
+    if (won) {
+      career.form = Math.min(100, career.form + 6);
+      document.getElementById("resultBanner").textContent = `Match Won! Scored ${match.runs}/${match.wickets}`;
+    } else {
+      career.form = Math.max(20, career.form - 3);
+      document.getElementById("resultBanner").textContent = `Match Over! Scored ${match.runs}/${match.wickets}`;
+    }
+
+    checkPromotion();
+    saveCareer();
+    updateUI();
+  }
+
+  function checkPromotion() {
+    if (career.stage >= 4) return;
+    const st = STAGES[career.stage];
+    const avg = career.outs === 0 ? career.runs : (career.runs / career.outs);
+
+    if (career.runs >= st.targetRuns && avg >= st.targetAvg && career.form >= st.targetForm) {
+      career.stage += 1;
+      const newSt = STAGES[career.stage];
+      career.team = newSt.teams[0];
+
+      if (career.stage === 4) {
+        showModal(
+          "🇮🇳 Selected for Team India!",
+          "Congratulations! Your Total Runs, Average, and Form impressed the national selectors. Your jersey is now Team India Blue!"
+        );
+      } else {
+        showModal(
+          `Promoted to ${newSt.name}!`,
+          `Great consistency! You have unlocked ${newSt.name} and a new jersey theme. Keep performing to reach Team India.`
+        );
+      }
+    }
+  }
+
+  function showModal(title, desc) {
+    document.getElementById("promoTitle").textContent = title;
+    document.getElementById("promoDesc").textContent = desc;
+    document.getElementById("promoModal").classList.add("show");
+  }
+
+  function closeModal() {
+    document.getElementById("promoModal").classList.remove("show");
+  }
+
+  function resetCareer() {
+    if (!confirm("Reset all career runs and stage progress?")) return;
+    localStorage.removeItem("indiaCareerSave");
+    career = { stage: 1, tea
